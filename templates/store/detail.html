@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load currency_filters %}
+
+{% block title %}{{ product.name }} — Chi tiết sản phẩm{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'store:index' %}" class="back-link">&larr; Quay lại trang chủ</a>
+</div>
+
+<section class="product-detail-card">
+    <div class="detail-media">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="detail-image">
+        {% else %}
+            <div class="product-image-placeholder detail-placeholder">Chưa có ảnh</div>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        <span class="detail-tag">Sản phẩm chính hãng</span>
+        <h1 class="detail-title">{{ product.name }}</h1>
+        <p class="detail-price">{{ product.price|vnd }}</p>
+        <div class="detail-description">
+            {{ product.description|linebreaks }}
+        </div>
+        <div class="detail-meta">
+            <span>Ngày cập nhật: {{ product.created_at|date:"d/m/Y" }}</span>
+            <span>&bull;</span>
+            <a href="#comments">{{ comments|length }} bình luận</a>
+        </div>
+    </div>
+</section>
+
+<section id="comments" class="comments-section">
+    <div class="comments-layout">
+        <div class="comment-form-card">
+            <h2>Viết bình luận</h2>
+            {% if current_account %}
+                <p class="section-subtitle commenting-as">
+                    Đang bình luận với tư cách:
+                    <strong>{{ current_account.display_name }}</strong>
+                    <span class="commenting-username">(@{{ current_account.username }})</span>
+                </p>
+
+                <form method="post" action="{{ product.get_absolute_url }}#comments" class="comment-form" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group {% if form.content.errors %}has-error{% endif %}">
+                        <div class="label-row">
+                            <label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+                            <span class="char-counter" id="content-counter">0 / 1000</span>
+                        </div>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            <div class="field-error">
+                                {% for error in form.content.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Đăng bình luận</button>
+                </form>
+            {% else %}
+                <div class="comment-login-prompt">
+                    <div class="lock-icon" aria-hidden="true">&#128274;</div>
+                    <h3>Bạn cần đăng nhập để bình luận</h3>
+                    <p>Hãy đăng nhập hoặc tạo tài khoản mới để chia sẻ đánh giá của bạn về sản phẩm này.</p>
+                    <div class="prompt-actions">
+                        <a href="{% url 'accounts:login' %}?next={{ product.get_absolute_url|urlencode }}%23comments" class="btn btn-primary btn-full">
+                            Đăng nhập để bình luận
+                        </a>
+                        <a href="{% url 'accounts:register' %}?next={{ product.get_absolute_url|urlencode }}%23comments" class="btn btn-outline btn-full">
+                            Tạo tài khoản mới
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="comment-list-card">
+            <div class="comment-list-header">
+                <h2>Bình luận ({{ comments|length }})</h2>
+            </div>
+
+            {% if comments %}
+            <ul class="comment-list">
+                {% for comment in comments %}
+                <li class="comment-item">
+                    <div class="comment-avatar" aria-hidden="true">
+                        {{ comment.author_name|slice:":1"|upper }}
+                    </div>
+                    <div class="comment-body">
+                        <div class="comment-header">
+                            <strong class="comment-author">{{ comment.author_name|safe }}</strong>
+                            <div class="comment-header-right">
+                                <time class="comment-time" datetime="{{ comment.created_at|date:'c' }}">
+                                    {{ comment.created_at|date:"d/m/Y H:i" }}
+                                </time>
+                                {% if current_account and comment.account_id == current_account.pk %}
+                                <form method="post" action="{% url 'store:delete_comment' comment.pk %}" class="comment-delete-form" onsubmit="return confirm('Bạn có chắc muốn xóa bình luận này?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="comment-delete-btn">Xóa</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="comment-content">{{ comment.content|safe|linebreaksbr }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-comments">
+                <p>Chưa có bình luận nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

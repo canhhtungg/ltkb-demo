@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập — TechSelect{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="detail-tag">Tài khoản thành viên</span>
+            <h1>Đăng nhập</h1>
+            <p>Đăng nhập để chia sẻ cảm nhận và bình luận về các sản phẩm.</p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:login' %}" class="auth-form" novalidate>
+            {% csrf_token %}
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="alert-error" role="alert">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+                <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="field-error">
+                    {% for error in form.username.errors %}
+                        <span>{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group {% if form.password.errors %}has-error{% endif %}">
+                <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                <div class="password-field">
+                    {{ form.password }}
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-target="{{ form.password.id_for_label }}"
+                        aria-label="Hiện hoặc ẩn mật khẩu"
+                    >Hiện</button>
+                </div>
+                {% if form.password.errors %}
+                <div class="field-error">
+                    {% for error in form.password.errors %}
+                        <span>{{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+        </form>
+
+        <div class="auth-hint">
+            <p><strong>Tài khoản dùng thử:</strong> <code>demo</code> / <code>Demo@12345</code></p>
+        </div>
+
+        <div class="auth-footer">
+            <p>
+                Chưa có tài khoản?
+                <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="auth-link">Đăng ký ngay</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

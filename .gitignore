@@ -1,0 +1,29 @@
+# Python & virtual environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django
+*.log
+staticfiles/
+.env
+
+# SQLite databases (mỗi thành viên tự migrate & seed local)
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Generated sample images
+media/products/*.png
+!media/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+

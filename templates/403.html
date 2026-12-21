@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}403 — Không có quyền truy cập{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <p class="error-code">403</p>
+    <h1>Không có quyền truy cập</h1>
+    <p>Bạn không có quyền thực hiện thao tác hoặc truy cập trang này.</p>
+    <a href="{% url 'store:index' %}" class="btn btn-primary">Quay về trang chủ</a>
+</section>
+{% endblock %}

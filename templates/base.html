@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cửa hàng sản phẩm{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'store:index' %}">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <span>TechSelect</span>
+            </a>
+            <nav class="nav-links" aria-label="Điều hướng chính">
+                <a href="{% url 'store:index' %}" class="nav-link">Sản phẩm</a>
+                {% if current_account %}
+                    <a href="{% url 'accounts:me' %}" class="nav-user" title="Đổi tên người dùng (@{{ current_account.username }})">
+                        <span class="nav-user-avatar" aria-hidden="true">{{ current_account.display_name|slice:":1"|upper }}</span>
+                        <span class="nav-user-name">{{ current_account.display_name }}</span>
+                    </a>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link nav-logout-btn">Đăng xuất</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link nav-login">Đăng nhập</a>
+                    <a href="{% url 'accounts:register' %}" class="nav-link nav-register">Đăng ký</a>
+                {% endif %}
+                <a href="/admin/" class="nav-link nav-admin">Quản trị</a>
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="toast-container" aria-live="polite">
+        {% for message in messages %}
+        <div class="toast toast-{{ message.tags|default:'info' }}" role="alert">
+            <span class="toast-text">{{ message }}</span>
+            <button type="button" class="toast-close" aria-label="Đóng thông báo">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>&copy; 2026 TechSelect &mdash; Website trưng bày sản phẩm &amp; bình luận xây dựng bằng Django.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load currency_filters %}
+
+{% block title %}Trang chủ — Hai sản phẩm nổi bật{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Sản phẩm nổi bật</h1>
+    <p>Nhấp vào hình ảnh sản phẩm để xem thông tin chi tiết và để lại bình luận của bạn.</p>
+</section>
+
+{% if products %}
+<section class="product-grid" aria-label="Danh sách sản phẩm">
+    {% for product in products %}
+    <article class="product-card">
+        <a href="{{ product.get_absolute_url }}" class="product-image-link" aria-label="Xem chi tiết {{ product.name }}">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+            {% else %}
+                <div class="product-image-placeholder">Chưa có ảnh</div>
+            {% endif %}
+            <span class="image-overlay-badge">Xem chi tiết &rarr;</span>
+        </a>
+
+        <div class="product-card-body">
+            <h2 class="product-title">
+                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+            </h2>
+            <p class="product-price">{{ product.price|vnd }}</p>
+            <p class="product-excerpt">{{ product.description|truncatewords:24 }}</p>
+
+            <div class="product-card-footer">
+                <span class="comment-badge">{{ product.comment_count }} bình luận</span>
+                <a href="{{ product.get_absolute_url }}" class="btn btn-primary">Xem sản phẩm</a>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty-state">
+    <h2>Chưa có sản phẩm nào</h2>
+    <p>Hãy chạy lệnh <code>python manage.py seed_data</code> hoặc thêm sản phẩm trong <a href="/admin/">trang quản trị</a>.</p>
+</div>
+{% endif %}
+{% endblock %}
